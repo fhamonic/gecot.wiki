@@ -1,1 +1,1 @@
-.
+$\sum\limits_{i} a_i$
