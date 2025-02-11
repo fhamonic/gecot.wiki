@@ -1,46 +1,51 @@
-## Build tools
+# Build process
 
-The build process requires CMake 3.12 or above (https://cmake.org/) and most of the dependencies are resolved with the Conan C++ package manager (https://conan.io/).
+## Linux
 
-### Ubuntu
-    sudo apt install cmake
+You can follow the instructions listed for the Docker image : https://github.com/fhamonic/gecot_docker/blob/main/Dockerfile
+
+## Windows (x86)
+
+Install the conan package manager (https://docs.conan.io/2) and 
+
     pip install conan
-### Manjaro
-    sudo pamac install cmake
-    pip install conan
 
-### Configure Conan for GCC >= 5.1
-    conan profile update settings.compiler.libcxx=libstdc++11 default
+In a dedicated folder clone the following git repositories:
 
-## Dependencies
-The project uses COIN-OR libraries such as LEMON for implementing graphs and Cbc as a default Mixed Integer Programming solver. Clp, Cbc and LEMON are not available in Conan so they need to be manually installed first.
+    git clone https://github.com/fhamonic/melon.git
+    git clone https://github.com/fhamonic/mippp.git
+    git clone https://github.com/fhamonic/gecot.git
 
-## From package manager
-### Ubuntu
-    sudo apt install liblemon-dev
-    sudo apt install coinor-libclp-dev coinor-libcbc-dev
-### Manjaro (AUR)
-    sudo pamac install coin-or-lemon
-    sudo apt install coin-or-cbc
+Install the provided conan profile:
 
-## From sources
-### Lemon : http://lemon.cs.elte.hu/trac/lemon/wiki/Downloads
-    wget http://lemon.cs.elte.hu/pub/sources/lemon-1.3.1.tar.gz
-    tar -xf lemon-1.3.1.tar.gz
-    cd lemon-1.3.1
-    mkdir build
-    cd build
-    cmake ..
-    make
-    sudo make install
-    
-you can specify -DCMAKE_INSTALL_PREFIX=<install path> to cmake to customize the install directory, default is /user/local
+    copy gecot/misc/mingw_gcc13 %HOMEPATH%/.conan2/profiles/
 
-### Cbc using coinbrew :
+Then build each repository:
+
+    cd melon
+    git checkout cbcf358
+    conan create . -u -b=missing -pr=mingw_gcc13
+    cd ../mippp
+    git checkout e5b5f71
+    conan create . -u -b=missing -pr=mingw_gcc13
+    cd ../gecot
+    git checkout 32982d2
+    conan build . -of=build -b=missing -pr=mingw_gcc13
+
+
+# Install MILP solvers
+
+## CBC
+
+### Using coinbrew :
+
 #### Ubuntu requirements
+
     sudo apt install build-essential git gcc-9 g++-9 cmake gfortran
+
 #### Manjaro requirements
-    pamac install base-devel git cmake gcc-fortran
+
+    pacman -Sy install base-devel git cmake gcc-fortran
 
 #### Instructions
     mkdir coinor
@@ -49,12 +54,20 @@ you can specify -DCMAKE_INSTALL_PREFIX=<install path> to cmake to customize the 
     ./coinbrew/coinbrew fetch Cbc:releases/2.10.5
     ./coinbrew/coinbrew build Cbc:releases/2.10.5 --enable-cbc-parallel
 
-then add to your .bashrc :
+then either add to your .bashrc :
 
-    export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:<path_to>/coinor/dist/lib/"
+    export PATH="$PATH:<path_to>/coinor/dist/bin/"
 
-### Gurobi : https://www.gurobi.com/
-    linux64/bin/grbgetkey <licence_key>
+or specify the path to cbc using the parameter --cbc-path=<path_to>/coinor/dist/bin/cbc
+
+
+
+
+## Gurobi : https://www.gurobi.com/
+
+Register and download gurobi : https://www.gurobi.com/features/academic-named-user-license/
+
+    ./linux64/bin/grbgetkey <licence_key>
     cd linux64/src/build
     make
     mv libgurobi_c++.a ../../lib
