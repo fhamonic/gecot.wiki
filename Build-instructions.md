@@ -51,8 +51,8 @@ Then build each repository:
     mkdir coinor
     cd coinor
     git clone https://github.com/coin-or/coinbrew
-    ./coinbrew/coinbrew fetch Cbc:releases/2.10.5
-    ./coinbrew/coinbrew build Cbc:releases/2.10.5 --enable-cbc-parallel
+    ./coinbrew/coinbrew fetch Cbc:releases/2.10.12
+    ./coinbrew/coinbrew build Cbc:releases/2.10.12 --enable-cbc-parallel
 
 then either add to your .bashrc :
 
